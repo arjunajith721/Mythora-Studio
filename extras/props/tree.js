@@ -1,0 +1,2 @@
+// props/tree.js - scenery/background.
+(function(g){'use strict';(g.CharProps=g.CharProps||{}).tree={name:'tree',base:[0,8],hang:false,draw(t){return `<g><rect x='-4' y='-18' width='8' height='24' fill='#6b4322'/><circle cx='0' cy='-28' r='20' fill='#3f7a3a'/><circle cx='-13' cy='-22' r='12' fill='#4a8a44'/><circle cx='13' cy='-22' r='12' fill='#4a8a44'/></g>`;}};})(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,0 +1,2 @@
+// props/house.js - scenery/background.
+(function(g){'use strict';(g.CharProps=g.CharProps||{}).house={name:'house',base:[0,8],hang:false,draw(t){return `<g><rect x='-26' y='-24' width='52' height='32' fill='#b86b4b' stroke='#6b3a28' stroke-width='1.5'/><path d='M-32 -24 L0 -48 L32 -24 Z' fill='#7a3b2e'/><rect x='-7' y='-12' width='14' height='20' fill='#5b3a2e'/><rect x='-20' y='-18' width='9' height='9' fill='#cfe3f0' stroke='#6b3a28'/><rect x='13' y='-18' width='9' height='9' fill='#cfe3f0' stroke='#6b3a28'/></g>`;}};})(typeof globalThis!=='undefined'?globalThis:this);

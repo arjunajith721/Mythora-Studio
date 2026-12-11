@@ -1,0 +1,2 @@
+// props/rain.js - scenery/background.
+(function(g){'use strict';(g.CharProps=g.CharProps||{}).rain={name:'rain',base:[0,10],hang:false,draw(t){return `<g stroke='#9cc4e4' stroke-width='1.4' stroke-linecap='round' opacity='0.8'><line x1='-12' y1='-8' x2='-10' y2='2'/><line x1='0' y1='-10' x2='2' y2='0'/><line x1='12' y1='-7' x2='14' y2='3'/><line x1='-6' y1='2' x2='-4' y2='12'/><line x1='6' y1='0' x2='8' y2='10'/></g>`;}};})(typeof globalThis!=='undefined'?globalThis:this);

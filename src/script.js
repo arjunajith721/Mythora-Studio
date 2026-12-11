@@ -204,7 +204,7 @@
       if ((m = s.match(/^stage\b\s*(.*)$/))) {   // bare stage: stage width=2400 ground=600 scale=68
         const st = { line: ln };
         for (const w of m[1].split(/\s+/).filter(Boolean)) {
-          const kv = w.match(/^(width|ground|scale)=(\d+(?:\.\d+)?)$/);
+          const kv = w.match(/^(width|ground|scale|frameW|frameH|fw|fh)=(\d+(?:\.\d+)?)$/);
           if (kv) st[kv[1]] = parseFloat(kv[2]); else D('syntax', ln, `unexpected '${w}'. Write: stage width=2400 ground=600 scale=68 (all optional)`);
         }
         P.stage = st;

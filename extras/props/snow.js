@@ -1,0 +1,2 @@
+// props/snow.js - scenery/background.
+(function(g){'use strict';(g.CharProps=g.CharProps||{}).snow={name:'snow',base:[0,10],hang:false,draw(t){return `<g fill='#ffffff' opacity='0.9'><circle cx='-10' cy='-4' r='2.4'/><circle cx='2' cy='-8' r='2'/><circle cx='10' cy='-2' r='2.4'/><circle cx='-4' cy='4' r='2'/><circle cx='6' cy='6' r='2'/></g>`;}};})(typeof globalThis!=='undefined'?globalThis:this);

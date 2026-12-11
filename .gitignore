@@ -27,3 +27,8 @@ examples/skill-demo.html
 examples/walk-run-jump.html
 # owner's notes
 docs/SEO-NOTES.md
+.env
+.env.*
+!.env.example
+# External Lemo-Opuscar checkout: clone separately (see studio/README.md)
+vendor/

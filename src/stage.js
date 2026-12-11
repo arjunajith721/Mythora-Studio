@@ -18,7 +18,8 @@
     if (typeof require === 'function' && file) { try { const m = require(file); G[name] = m; return m; } catch (e) { /* not available */ } }
     return null;
   }
-  const FW = 1280, FH = 720;   // frame size
+  const FW = 1280, FH = 720;   // default frame size (landscape); a set/stage may override with frameW/frameH
+  const clampFrame = (v, d) => { const n = Number(v); return Number.isFinite(n) && n >= 64 ? Math.round(n) : d; };
 
   // ---------- math ----------
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -231,7 +232,12 @@
   // bare stage (a film with no set line): transparent, flat ground, no scenery. stage width= ground= scale=
   function bareSet(st) {
     st = st || {};
-    return { name: 'bare', bare: true, width: st.width || 2400, height: FH, ground: st.ground || 600, actorScale: st.scale || 68, anchors: { left: 200, center: 640, right: 1080 }, layers: [] };
+    const fw = clampFrame(st.frameW ?? st.fw, FW), fh = clampFrame(st.frameH ?? st.fh, FH);
+    const width = st.width ?? st.frameW ?? st.fw ?? 2400;
+    const height = st.height ?? st.frameH ?? st.fh ?? FH;
+    const ground = st.ground ?? (height - 120);
+    return { name: 'bare', bare: true, width, height, ground, actorScale: st.scale || (fh >= fw ? Math.round(fh / 16) : 68),
+      anchors: { left: Math.round(fw * 0.15), center: Math.round(fw / 2), right: Math.round(fw * 0.85) }, layers: [], frameW: fw, frameH: fh };
   }
 
   function normalizeLib(lib) {
@@ -272,7 +278,10 @@
     const set = P.sets[0] ? (lib.sets[sdecl.name] || PLAIN_SET) : bareSet(P.stage);
     const variantName = (sdecl.variant && set.variants && set.variants[sdecl.variant]) ? sdecl.variant : (set.defaultVariant || null);
     const pal = Object.assign({}, set.palette || {}, (set.variants && variantName && set.variants[variantName]) || {});
-    const W = set.width || FW, H = set.height || FH;
+    const stg = P.stage || {};
+    const fw = clampFrame(set.frameW ?? stg.frameW ?? stg.fw, FW);
+    const fh = clampFrame(set.frameH ?? stg.frameH ?? stg.fh, FH);
+    const W = set.width || fw, H = set.height || fh;
     const ground = typeof set.ground === 'function' ? (x => set.ground(x)) : (() => (set.ground === undefined ? H - 120 : set.ground));
     const actorScale = set.actorScale || 62;
     const anchors = {};
@@ -812,7 +821,7 @@
     // ----- camera -----
     const camSet = set.camera || {};
     const sc = actorScale / 68;
-    const home = { x: camSet.x !== undefined ? camSet.x : FW / 2, focusY: camSet.focusY !== undefined ? camSet.focusY : null,
+    const home = { x: camSet.x !== undefined ? camSet.x : fw / 2, focusY: camSet.focusY !== undefined ? camSet.focusY : null,
       lift: camSet.lift || [54 * sc, 192 * sc] };   // centre = ground - lift[0] - lift[1] / zoom
     const posMoves = [], zoomMoves = [], shakes = [], fades = [], frames = [];
     for (const st of P.tracks.cam || []) for (const c of st.calls) {
@@ -850,7 +859,7 @@
         void reach;
       }
       const pad = 1 + Math.max(0.3, +m.pad || 0), w = (box[2] - box[0]) * pad, h = (box[3] - box[1]) * pad;   // at least 30% room round the two
-      const z = Math.max(1, Math.min(FH / h, FW / w));
+      const z = Math.max(1, Math.min(fh / h, fw / w));
       return { x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2, z };
     }
     function frameView(m, t) {
@@ -859,7 +868,7 @@
       if (!A || !A.perf) return null;
       const { k, H0, lv } = levelsOf(A), smp = A.perf.sample(toWorld(t));
       const a = lv[m.top] !== undefined ? lv[m.top] : lv.head, b = lv[m.bottom] !== undefined ? lv[m.bottom] : lv.thigh;
-      const hi = Math.max(a, b), lo = Math.min(a, b), z = Math.max(1, FH / (k * (hi - lo) * (1 + (m.pad === undefined ? 0.1 : Math.max(0, +m.pad))) + 1));
+      const hi = Math.max(a, b), lo = Math.min(a, b), z = Math.max(1, fh / (k * (hi - lo) * (1 + (m.pad === undefined ? 0.1 : Math.max(0, +m.pad))) + 1));
       // a close-up follows where the head really is (a stoop, a bow, a lean), not just the standing levels
       let hx = 0, hy = 0;
       if (!A.P.standin && smp.pose && smp.pose.root) {
@@ -868,7 +877,7 @@
         const w = clamp(((hi + lo) / 2 - lv.hip) / Math.max(0.01, H0 - 0.5 - lv.hip), 0, 1);
         hx = smp.facing * k * sq[0] * hc[0] * w; hy = (-k * sq[1] * hc[1] + k * (H0 - 0.5)) * w;
       }
-      return { x: smp.x + hx - ((+m.x || 0) * FW - FW / 2) / z, y: smp.y - k * (hi + lo) / 2 + hy, z };
+      return { x: smp.x + hx - ((+m.x || 0) * fw - fw / 2) / z, y: smp.y - k * (hi + lo) / 2 + hy, z };
     }
     const mixView = (p, q, u) => ({ x: lerp(p.x, q.x, u), y: lerp(p.y, q.y, u), z: Math.exp(lerp(Math.log(p.z), Math.log(q.z), u)) });
     function framedAt(i, t, base) {   // view if frames[i] were the last command, or null = base camera
@@ -901,7 +910,7 @@
     function camera(t) {
       const z = Math.max(1, tween(zoomMoves, t, 1));
       const want = camX(t);
-      const hw = FW / 2 / z, hh = FH / 2 / z;
+      const hw = fw / 2 / z, hh = fh / 2 / z;
       // height: follows the ground under the camera. Zoom 1-2 keeps whole actors in frame with
       // the ground near the bottom; above that it frames the upper body (a close-up).
       let x = clamp(want, hw, W - hw);
@@ -911,7 +920,7 @@
         let i = -1;
         for (let j = 0; j < frames.length; j++) if (frames[j].t <= t) i = j;
         const f = framedAt(i, t, { x, y, z });
-        if (f) { zz = Math.max(1, f.z); x = clamp(f.x, FW / 2 / zz, W - FW / 2 / zz); y = clamp(f.y, FH / 2 / zz, H - FH / 2 / zz); }
+        if (f) { zz = Math.max(1, f.z); x = clamp(f.x, fw / 2 / zz, W - fw / 2 / zz); y = clamp(f.y, fh / 2 / zz, H - fh / 2 / zz); }
       }
       let sx = 0, sy = 0;
       for (const sk of shakes) if (t >= sk.t && t < sk.t + sk.over) {
@@ -924,12 +933,12 @@
     const fadeAt = t => clamp(tween(fades, t, 0), 0, 1);
     function toScreen(p, cam, depth) {
       const d = depth === undefined ? 1 : depth, zd = layerZ(cam.z, d);
-      const cx = FW / 2 + (cam.x - FW / 2) * d, cy = FH / 2 + (cam.y - FH / 2) * d;
-      return [(p[0] - cx) * zd + FW / 2 + cam.sx, (p[1] - cy) * zd + FH / 2 + cam.sy];
+      const cx = fw / 2 + (cam.x - fw / 2) * d, cy = fh / 2 + (cam.y - fh / 2) * d;
+      return [(p[0] - cx) * zd + fw / 2 + cam.sx, (p[1] - cy) * zd + fh / 2 + cam.sy];
     }
     function layerTransform(cam, d) {
-      const zd = layerZ(cam.z, d), cx = FW / 2 + (cam.x - FW / 2) * d, cy = FH / 2 + (cam.y - FH / 2) * d;
-      return `translate(${fx(FW / 2 + cam.sx)} ${fx(FH / 2 + cam.sy)}) scale(${fx(zd * 1000) / 1000}) translate(${fx(-cx)} ${fx(-cy)})`;
+      const zd = layerZ(cam.z, d), cx = fw / 2 + (cam.x - fw / 2) * d, cy = fh / 2 + (cam.y - fh / 2) * d;
+      return `translate(${fx(fw / 2 + cam.sx)} ${fx(fh / 2 + cam.sy)}) scale(${fx(zd * 1000) / 1000}) translate(${fx(-cx)} ${fx(-cy)})`;
     }
 
     // ----- captions and cards -----
@@ -993,7 +1002,7 @@
         if (!head) return '';
         const hp = toScreen(head, cam);
         const size = 26, wr = wrap(c.args.text, size, 380), bw = wr.width + 36, bh = wr.lines.length * size * 1.25 + 22;
-        const bx = clamp(hp[0] - bw / 2 + 30, 12, FW - bw - 12), by = clamp(hp[1] - bh - 34, 12, FH - bh - 60);
+        const bx = clamp(hp[0] - bw / 2 + 30, 12, fw - bw - 12), by = clamp(hp[1] - bh - 34, 12, fh - bh - 60);
         const tx = clamp(hp[0], bx + 18, bx + bw - 18);
         let o = `<g opacity="${fx(a)}"><path d="M${fx(tx - 12)} ${fx(by + bh - 2)} L${fx(tx + 4)} ${fx(Math.min(hp[1] - 8, by + bh + 26))} L${fx(tx + 12)} ${fx(by + bh - 2)} Z" fill="#fffdf6" stroke="#2b2622" stroke-width="3" stroke-linejoin="round"/>`;
         o += `<rect x="${fx(bx)}" y="${fx(by)}" width="${fx(bw)}" height="${fx(bh)}" rx="18" fill="#fffdf6" stroke="#2b2622" stroke-width="3"/>`;
@@ -1002,9 +1011,9 @@
         return o + '</g>';
       }
       const size = 34, wr = wrap(c.args.text, size, 1040), bw = wr.width + 56, lh = size * 1.28, bh = wr.lines.length * lh + 26;
-      const by = c.args.at === 'top' ? 34 : FH - 44 - bh, bx = (FW - bw) / 2;
+      const by = c.args.at === 'top' ? 34 : fh - 44 - bh, bx = (fw - bw) / 2;
       let o = `<g opacity="${fx(a)}"><rect x="${fx(bx)}" y="${fx(by)}" width="${fx(bw)}" height="${fx(bh)}" rx="14" fill="#120f1a" fill-opacity="0.66"/>`;
-      wr.lines.forEach((l, i) => { o += `<text x="${FW / 2}" y="${fx(by + 13 + size * 0.92 + i * lh)}" font-family="${FONT}" font-size="${size}" font-weight="700" fill="#fffaf0" stroke="#120f1a" stroke-width="5" stroke-opacity="0.55" paint-order="stroke" text-anchor="middle">${esc(l)}</text>`; });
+      wr.lines.forEach((l, i) => { o += `<text x="${fw / 2}" y="${fx(by + 13 + size * 0.92 + i * lh)}" font-family="${FONT}" font-size="${size}" font-weight="700" fill="#fffaf0" stroke="#120f1a" stroke-width="5" stroke-opacity="0.55" paint-order="stroke" text-anchor="middle">${esc(l)}</text>`; });
       return o + '</g>';
     }
     function drawCard(t) {
@@ -1016,12 +1025,12 @@
         const size = 54, wr = wrap(cd.args.text, size, 980), lh = size * 1.3;
         const sub = cd.args.sub ? wrap(cd.args.sub, 28, 900) : null;
         const total = wr.lines.length * lh + (sub ? 30 + sub.lines.length * 36 : 0);
-        let y = FH / 2 - total / 2 + size * 0.8;
-        o += `<g opacity="${fx(a)}">` + (bg === 'none' ? '' : `<rect x="-10" y="-10" width="${FW + 20}" height="${FH + 20}" fill="${bg ? esc(bg) : 'url(#cardbg)'}"/>`);
-        o += `<rect x="${FW / 2 - 60}" y="${fx(FH / 2 - total / 2 - 46)}" width="120" height="3" rx="1.5" fill="#e9c46a" opacity="0.85"/>`;
+        let y = fh / 2 - total / 2 + size * 0.8;
+        o += `<g opacity="${fx(a)}">` + (bg === 'none' ? '' : `<rect x="-10" y="-10" width="${fw + 20}" height="${fh + 20}" fill="${bg ? esc(bg) : 'url(#cardbg)'}"/>`);
+        o += `<rect x="${fw / 2 - 60}" y="${fx(fh / 2 - total / 2 - 46)}" width="120" height="3" rx="1.5" fill="#e9c46a" opacity="0.85"/>`;
         const ta = smooth((t - cd.t - 0.36 * fd) / (1.14 * fd)), dy = (1 - ta) * 14;
-        for (const l of wr.lines) { o += `<text x="${FW / 2}" y="${fx(y + dy)}" opacity="${fx(ta)}" font-family="${SERIF}" font-size="${size}" font-style="italic" fill="#fbf4e4" text-anchor="middle">${esc(l)}</text>`; y += lh; }
-        if (sub) { y += 18; for (const l of sub.lines) { o += `<text x="${FW / 2}" y="${fx(y)}" opacity="${fx(ta)}" font-family="${FONT}" font-size="28" fill="#cbbfa8" text-anchor="middle" letter-spacing="2">${esc(l)}</text>`; y += 36; } }
+        for (const l of wr.lines) { o += `<text x="${fw / 2}" y="${fx(y + dy)}" opacity="${fx(ta)}" font-family="${SERIF}" font-size="${size}" font-style="italic" fill="#fbf4e4" text-anchor="middle">${esc(l)}</text>`; y += lh; }
+        if (sub) { y += 18; for (const l of sub.lines) { o += `<text x="${fw / 2}" y="${fx(y)}" opacity="${fx(ta)}" font-family="${FONT}" font-size="28" fill="#cbbfa8" text-anchor="middle" letter-spacing="2">${esc(l)}</text>`; y += 36; } }
         o += '</g>';
       }
       return o;
@@ -1077,10 +1086,10 @@
       const t = clamp(+tIn || 0, 0, duration);
       const cam = camera(t), ctx = ctxOf(t);
       const parts = [];
-      parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${FW} ${FH}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;background:${set.bare ? 'transparent' : '#000'}">`);
+      parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fw} ${fh}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;background:${set.bare ? 'transparent' : '#000'}">`);
       parts.push(`<defs><linearGradient id="cardbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1828"/><stop offset="1" stop-color="#0d0b12"/></linearGradient>`);
       if (set.defs) parts.push(set.defs(ctx));
-      parts.push(`</defs><clipPath id="frameclip"><rect width="${FW}" height="${FH}"/></clipPath><g clip-path="url(#frameclip)">`);
+      parts.push(`</defs><clipPath id="frameclip"><rect width="${fw}" height="${fh}"/></clipPath><g clip-path="url(#frameclip)">`);
       const layerSvg = L => {
         if (L.static) { const k = (L.name || layers.indexOf(L)) + '|' + variantName; if (!(k in staticCache)) staticCache[k] = L.draw(ctx); return staticCache[k]; }
         return L.draw(ctx);
@@ -1149,7 +1158,7 @@
       for (const s of activeCaptions(t)) { s.tNow = t; parts.push(drawCaption(s, cam)); }
       parts.push(drawCard(t));
       const fa = fadeAt(t);
-      if (fa > 0.001) parts.push(`<rect x="-10" y="-10" width="${FW + 20}" height="${FH + 20}" fill="#000" opacity="${fx(fa)}"/>`);
+      if (fa > 0.001) parts.push(`<rect x="-10" y="-10" width="${fw + 20}" height="${fh + 20}" fill="#000" opacity="${fx(fa)}"/>`);
       parts.push('</g></svg>');
       return parts.join('');
     }

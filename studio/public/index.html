@@ -1,0 +1,491 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Mythora Studio — AI YouTube Command Center</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='white'/%3E%3Cpath d='M12 4l1.9 4.1L18 9l-3.2 2.9L15.5 17 12 14.9 8.5 17l.7-5.1L6 9l4.1-.9L12 4z' fill='black'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2l2.4 5.2L20 8l-4 4 1 6-5-2.8L7 18l1-6-4-4 5.6-.8L12 2z" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">Mythora<span>Studio</span></span>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-item active" data-view="dashboard"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6v-9h-6v9zm0-16v5h6V4h-6z"/></svg><span>Dashboard</span></button>
+      <button class="nav-item" data-view="create"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" opacity=".4"/><path d="M10 9l6 3-6 3z"/></svg><span>Create</span></button>
+      <button class="nav-item" data-view="queue"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>Queue</span><em class="nav-badge" id="nav-queue">0</em></button>
+      <button class="nav-item" data-view="characters"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Characters</span></button>
+      <button class="nav-item" data-view="intelligence"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-4 12.7V18h8v-3.3A7 7 0 0012 2z"/><path d="M9 21h6"/></svg><span>Intelligence</span></button>
+      <button class="nav-item" data-view="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7V8"/></svg><span>Analytics</span></button>
+      <button class="nav-item" data-view="automation"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Automation</span></button>
+      <button class="nav-item" data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L14.5 3h-5l-.4 3.1a7 7 0 00-1.7 1l-2.3-1-2 3.4L5.1 11a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 3.1h5l.4-3.1a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z"/></svg><span>Settings</span></button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button class="channel-mini" id="sidebar-channel" type="button">
+        <span class="avatar" id="sidebar-avatar">M</span>
+        <span class="channel-meta"><b>Loading channel…</b><small>Connecting</small></span>
+      </button>
+      <div class="team-status" id="team-status"></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="page-head">
+        <h1 id="view-title">Dashboard</h1>
+        <p id="view-sub">Your channel, your next move, ready to build.</p>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="refresh-btn"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg><span>Refresh</span></button>
+        <button class="ask-btn" id="ask-open"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-8 8H7l-4 3v-6a8 8 0 118-13h2a8 8 0 018 8z"/></svg><span>Ask the studio</span></button>
+      </div>
+    </header>
+
+    <main class="views">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="view" id="view-dashboard">
+        <div class="dash-head">
+          <div>
+            <p class="eyebrow" id="dash-greeting">Good evening</p>
+            <h2 class="dash-title">Here is what the channel needs next.</h2>
+          </div>
+          <div class="dash-channels" id="dash-channel"><span class="channel-chip">Connecting to YouTube…</span></div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi"><span>Subscribers</span><strong id="kpi-subs">—</strong><small id="kpi-subs-sub">live from YouTube</small></article>
+          <article class="kpi"><span>Views · 28 days</span><strong id="kpi-views">—</strong><small id="kpi-views-sub">Analytics API</small></article>
+          <article class="kpi"><span>Watch time</span><strong id="kpi-watch">—</strong><small>minutes · 28 days</small></article>
+          <article class="kpi"><span>Videos</span><strong id="kpi-videos">—</strong><small id="kpi-videos-sub">published</small></article>
+        </div>
+
+        <div class="dash-grid">
+          <article class="card chart-card">
+            <div class="card-head"><div><h3>Views, last 28 days</h3><p>Real YouTube Analytics data</p></div><span class="pill" id="chart-pill">live</span></div>
+            <div class="chart" id="views-chart"></div>
+            <div class="chart-foot" id="views-chart-foot"></div>
+          </article>
+
+          <article class="card next-card">
+            <div class="card-head"><div><h3>Build next</h3><p>Chosen from your real performance</p></div><button class="tiny-btn" id="ideas-refresh">Regenerate</button></div>
+            <div id="dash-ideas" class="idea-stack"><div class="idea-empty">Reading the channel and your recent performance…</div></div>
+            <button class="text-btn" data-go="create">Open the create studio →</button>
+          </article>
+        </div>
+
+        <div class="dash-grid two">
+          <article class="card">
+            <div class="card-head"><div><h3>Production queue</h3><p>Scripts waiting to become videos</p></div><span class="pill" id="queue-pill">0</span></div>
+            <div id="dash-queue" class="mini-list"><div class="idea-empty">Loading queue…</div></div>
+            <button class="text-btn" data-go="queue">Manage queue →</button>
+          </article>
+          <article class="card">
+            <div class="card-head"><div><h3>Channel diagnosis</h3><p>What the numbers say</p></div></div>
+            <div id="dash-diagnosis" class="diagnosis"><div class="idea-empty">Analysing the channel…</div></div>
+          </article>
+        </div>
+
+        <div class="dash-grid two">
+          <article class="card">
+            <div class="card-head"><div><h3>Recent videos</h3><p>Latest uploads from the channel</p></div></div>
+            <div id="dash-recent" class="recent-list"><div class="idea-empty">Loading uploads…</div></div>
+          </article>
+          <article class="card team-card">
+            <div class="card-head"><div><h3>Your AI team</h3><p>Who does what, right now</p></div></div>
+            <div id="dash-team" class="team-list"><div class="idea-empty">Checking the AI team…</div></div>
+            <div class="team-note">GLM handles strategy, scripts, characters and reports. Qwen handles small jobs. Gemini handles voice, search and vision.</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= CREATE ================= -->
+      <section class="view hidden" id="view-create">
+        <div class="create-grid">
+          <div class="create-main">
+            <article class="card">
+              <div class="card-head"><div><h3>1 · Format and language</h3><p>Shorts render at a true 1080x1920. Videos at 1920x1080.</p></div></div>
+              <div class="seg-row">
+                <div class="segmented" id="create-mode" aria-label="Output profile">
+                  <button class="seg active" data-mode="shorts">Shorts <small>9:16</small></button>
+                  <button class="seg" data-mode="video">Video <small>16:9</small></button>
+                </div>
+                <label class="field" style="margin-top:8px">Generation profile
+                  <select id="create-profile">
+                    <option value="youtube-shorts">YouTube Shorts (9:16 · 1080x1920)</option>
+                    <option value="instagram-reels">Instagram Reels (9:16 · 1080x1920)</option>
+                    <option value="facebook-reels">Facebook Reels (9:16 · 1080x1920)</option>
+                    <option value="youtube-long">YouTube Long Video (16:9 · 1920x1080)</option>
+                  </select>
+                </label>
+                <div class="segmented" id="create-lang">
+                  <button class="seg active" data-lang="hi">हिन्दी</button>
+                  <button class="seg" data-lang="en">English</button>
+                  <button class="seg" data-lang="ml">മലയാളം</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card" id="single-prompt-card">
+              <div class="card-head"><div><h3>2 · One prompt</h3><p>Everything else is automatic.</p></div></div>
+              <label class="field">Prompt
+                <input id="single-prompt" type="text" style="font-size:1.15rem;padding:14px;text-align:center;width:100%" placeholder="Describe your video in one line... e.g. Krishna steals butter, funny kids story" autocomplete="off">
+              </label>
+              <button id="single-create" class="primary-btn full" style="margin-top:10px">Create video</button>
+              <small class="muted">Press Enter to submit. Lemo-Opuscar picks style + mode + casting; Mozhi-TTS uses Arjun + Nila.</small>
+            </article>
+
+            <article class="card" id="progress-card" hidden>
+              <div class="card-head"><div><h3>Progress</h3><p id="progress-summary">Ready.</p></div><button id="create-cancel" class="tiny-btn" type="button">Cancel</button></div>
+              <ol id="progress-timeline" class="progress-wrap" style="list-style:none;padding-left:0"></ol>
+              <div class="progress"><span id="create-bar"></span></div>
+              <p id="create-progress-text" class="tiny">Starting.</p>
+              <pre id="create-log" class="log"></pre>
+              <div class="row wrap"><button id="retry-stage" class="tiny-btn hidden" type="button">Retry failed stage</button></div>
+              <div id="create-result" class="result hidden">
+                <video id="create-video" controls playsinline></video>
+                <div class="row">
+                  <a id="create-download" class="ghost-btn" download>Download MP4</a>
+                  <a id="create-script-link" class="ghost-btn" target="_blank" rel="noopener">View script</a>
+                </div>
+                <button id="create-queue" class="ghost-btn full">Add to upload queue</button>
+              </div>
+            </article>
+
+            <article class="card" id="next-ideas-card">
+              <div class="card-head"><div><h3>Next ideas</h3><p id="next-ideas-status">5 fresh ideas.</p></div><button class="tiny-btn" id="ideas-refresh" type="button">Refresh ideas</button></div>
+              <label class="field" style="margin-bottom:8px">Series mode
+                <input id="series-mode" type="checkbox"> continue same characters and story as Part 2, Part 3…
+              </label>
+              <div id="next-ideas" class="story-grid"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      
+<!-- ================= QUEUE ================= -->
+      <section class="view hidden" id="view-queue">
+        <div class="view-toolbar">
+          <div class="queue-stats" id="queue-counts"></div>
+          <div class="row">
+            <button class="ghost-btn" id="queue-auto-4">Auto-fill 4</button>
+            <button class="ghost-btn" id="queue-auto-8">Auto-fill 8</button>
+            <button class="ghost-btn danger" id="queue-clear">Clear uploaded</button>
+          </div>
+        </div>
+        <div id="queue-list" class="queue-list"></div>
+      </section>
+
+      <!-- ================= CHARACTERS ================= -->
+      <section class="view hidden" id="view-characters">
+        <div class="char-grid">
+          <article class="card">
+            <div class="card-head"><div><h3>Character gallery</h3><p>Click any puppet to edit it.</p></div><button class="tiny-btn" id="char-new">New character</button></div>
+            <div id="char-gallery" class="gallery"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h3>Character builder</h3><p>Describe a deity. GLM builds a valid skin, then renders it.</p></div></div>
+            <div class="fields2">
+              <label class="field">Key <input id="char-key" placeholder="ganesha"></label>
+              <label class="field">Display name <input id="char-display" placeholder="Ganesha"></label>
+            </div>
+            <label class="field">Description <textarea id="char-desc" rows="3" placeholder="Describe the character you want to build: colours, clothes, crown, props, mood."></textarea></label>
+            <div class="fields4 palette-grid">
+              <label class="field">Skin <input id="char-skin" type="color" value="#e3b48f"></label>
+              <label class="field">Hair <input id="char-hair" type="color" value="#241a20"></label>
+              <label class="field">Suit <input id="char-suit" type="color" value="#ffffff"></label>
+              <label class="field">Dhoti <input id="char-dhoti" type="color" value="#e9c83f"></label>
+              <label class="field">Gold <input id="char-gold" type="color" value="#d7a52c"></label>
+              <label class="field">Feather <input id="char-feather" type="color" value="#157a55"></label>
+              <label class="field">Feather eye <input id="char-feather-eye" type="color" value="#2a4a9a"></label>
+              <label class="field">Shoe <input id="char-shoe" type="color" value="#6b4322"></label>
+            </div>
+            <div class="ref-upload">
+              <label class="file-drop" id="char-ref-drop">
+                <input type="file" id="char-ref-file" accept="image/png,image/jpeg,image/webp">
+                <span>Drop or choose a reference image</span>
+                <small>Used by Gemini vision to inspire the palette</small>
+              </label>
+              <img id="char-ref-preview" alt="" class="ref-preview hidden">
+            </div>
+            <div class="row wrap">
+              <button class="primary-btn" id="char-ai">Build with AI</button>
+              <button class="ghost-btn" id="char-create">Create / update</button>
+              <button class="ghost-btn" id="char-render">Re-render image</button>
+            </div>
+            <pre id="char-check" class="log"></pre>
+            <div class="char-preview-row">
+              <img id="char-img" alt="" class="char-preview">
+              <div>
+                <label class="field">Edit existing character
+                  <select id="char-select"></select>
+                </label>
+                <label class="field">Skin source <textarea id="char-source" rows="10" spellcheck="false"></textarea></label>
+                <button class="ghost-btn" id="char-save">Save + validate</button>
+              </div>
+            </div>
+          </article>
+        </div>
+        <article class="card mt" id="scenarios-card">
+  <div class="card-head"><div><h3>Scenarios &amp; scenery</h3><p>Background scenery, natural phenomena, background characters and camera motion for generated videos.</p></div></div>
+
+  <label class="field">Scene preset
+    <select id="scen-scene">
+      <option value="auto">Auto (per format)</option>
+      <option value="village">Village · houses + hills + trees</option>
+      <option value="mountains">Mountains · mountains + hills + clouds</option>
+      <option value="mountain">Mountain</option>
+      <option value="houses">Houses</option>
+      <option value="rocks">Rocks · rocks + hills + mountains</option>
+      <option value="night">Night · moon + stars + clouds</option>
+      <option value="river">River · river + hills + trees</option>
+      <option value="forest">Forest · trees + hills + fog</option>
+      <option value="storm">Storm · rain + lightning + fog</option>
+      <option value="snow">Snow · snow + mountains + clouds</option>
+      <option value="everything">Everything · all scenery + phenomena</option>
+    </select>
+  </label>
+
+  <div class="fields2">
+    <label class="field">Scenery &amp; phenomena
+      <select id="scen-kinds" multiple size="8">
+        <option value="house">House</option>
+        <option value="mountain">Mountain</option>
+        <option value="hill">Hill</option>
+        <option value="rock">Rock</option>
+        <option value="river">River</option>
+        <option value="waterfall">Waterfall</option>
+        <option value="tree">Tree</option>
+        <option value="sun">Sun</option>
+        <option value="moon">Moon</option>
+        <option value="cloud">Cloud</option>
+        <option value="star">Star</option>
+        <option value="rain">Rain</option>
+        <option value="snow">Snow</option>
+        <option value="lightning">Lightning</option>
+        <option value="fog">Fog</option>
+      </select>
+    </label>
+    <label class="field">Background characters
+      <select id="scen-bg" multiple size="8"></select>
+    </label>
+  </div>
+  <div class="row wrap" style="margin-top:8px">
+    <button class="tiny-btn" id="scen-all" type="button">Add everything</button>
+    <button class="tiny-btn" id="scen-clear" type="button">Clear scenery</button>
+  </div>
+  <small class="muted">Ctrl/Cmd-click to multi-select. Camera motion + multiple angles are added automatically when a video is generated.</small>
+  <div class="switch-row"><input type="checkbox" id="scen-scenery" checked><span>Background scenery + natural phenomena</span></div>
+  <div class="switch-row"><input type="checkbox" id="scen-cam" checked><span>Camera movement + multiple angles</span></div>
+  <div class="switch-row"><input type="checkbox" id="scen-framing" checked><span>Auto framing: full-face close-ups while talking, full-body shots (never cropped)</span></div>
+</article>
+
+<article class="card mt">
+          <div class="card-head"><div><h3>Reference library</h3><p>Images uploaded from OpenCode or this browser.</p></div></div>
+          <div id="char-refs" class="gallery refs"></div>
+        </article>
+      </section>
+
+      <!-- ================= INTELLIGENCE ================= -->
+      <section class="view hidden" id="view-intelligence">
+        <div class="intel-grid">
+          <article class="card" id="intel-channel-card">
+            <div class="card-head"><div><h3>Channel intelligence</h3><p>Whole channel, every upload, real metrics.</p></div><button class="tiny-btn" id="intel-refresh">Analyze</button></div>
+            <div id="intel-channel" class="intel-body"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h3>Web trend search</h3><p>Gemini live search, local brain turns it into ideas.</p></div></div>
+            <div class="fields2">
+              <label class="field">What to research <input id="trend-query" placeholder="Hindu mythology shorts trending this week"></label>
+              <label class="field">Language
+                <select id="trend-lang"><option value="ml">Malayalam</option><option value="hi">Hindi</option><option value="en">English</option></select>
+              </label>
+            </div>
+            <button class="primary-btn" id="trend-run">Search the web</button>
+            <div id="trend-out" class="result-stack"></div>
+          </article>
+        </div>
+
+        <div class="intel-grid mt">
+          <article class="card">
+            <div class="card-head"><div><h3>AI video report</h3><p>GLM analyses a real video and sends a report.</p></div></div>
+            <div class="fields2">
+              <label class="field">YouTube video ID <input id="report-video" placeholder="0nV2jjaxi4c"></label>
+              <label class="field">Language
+                <select id="report-lang"><option value="ml">Malayalam</option><option value="hi">Hindi</option><option value="en">English</option></select>
+              </label>
+            </div>
+            <button class="primary-btn" id="report-run">Analyze video</button>
+            <div id="report-out" class="result-stack"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h3>Competitor research</h3><p>Public data only. Original ideas, never copied.</p></div></div>
+            <div class="fields2">
+              <label class="field">Handle <input id="comp-handle" placeholder="@channel"></label>
+              <label class="field">or Channel ID <input id="comp-id" placeholder="UC..."></label>
+            </div>
+            <button class="primary-btn" id="comp-run">Research competitor</button>
+            <div id="comp-out" class="result-stack"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= ANALYTICS ================= -->
+      <section class="view hidden" id="view-analytics">
+        <div class="view-toolbar">
+          <div class="segmented" id="analytics-range">
+            <button class="seg" data-days="7">7 days</button>
+            <button class="seg active" data-days="28">28 days</button>
+            <button class="seg" data-days="90">90 days</button>
+            <button class="seg" data-days="365">1 year</button>
+          </div>
+          <span class="pill" id="analytics-pill">live</span>
+        </div>
+        <div class="kpi-grid" id="analytics-totals"></div>
+        <article class="card mt">
+          <div class="card-head"><div><h3>Daily views</h3><p id="analytics-range-label">Last 28 days</p></div></div>
+          <div class="chart tall" id="analytics-chart"></div>
+        </article>
+        <div class="dash-grid two mt">
+          <article class="card">
+            <div class="card-head"><div><h3>Top videos</h3><p>From the channel uploads playlist</p></div></div>
+            <div id="analytics-top" class="recent-list"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><div><h3>Format mix</h3><p>Shorts vs long-form</p></div></div>
+            <div id="analytics-format" class="format-mix"></div>
+            <div class="divider"></div>
+            <div id="analytics-insights" class="diagnosis"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= AUTOMATION ================= -->
+      <section class="view hidden" id="view-automation">
+        <div class="intel-grid">
+          <article class="card">
+            <div class="card-head"><div><h3>Autopilot</h3><p>Research → script → cast → render → SEO → ready in queue; uploads wait for your approval.</p></div><span class="pill" id="auto-pill"></span></div>
+            <div class="auto-form">
+              <label class="switch-row"><input type="checkbox" id="auto-enabled"><span>Automation enabled</span></label>
+              <label class="switch-row"><input type="checkbox" id="auto-seo"><span>AI SEO package on every video</span></label>
+              <label class="switch-row"><input type="checkbox" id="auto-casting"><span>Auto-cast voices (team chooses)</span></label>
+              <label class="switch-row"><input type="checkbox" id="auto-ask-upload" checked><span>Ask me before uploading to YouTube</span></label>
+              <div class="fields2">
+                <label class="field">Every (hours) <input id="auto-interval" type="number" min="1" max="168" value="2"></label>
+                <label class="field">Format
+                  <select id="auto-format"><option value="shorts">Shorts</option><option value="video">Video</option></select>
+                </label>
+                <label class="field">Language
+                  <select id="auto-language"><option value="auto">Auto (channel + rotation)</option><option value="ml">Malayalam</option><option value="hi">Hindi</option><option value="en">English</option></select>
+                </label>
+                <label class="field">Visibility
+                  <select id="auto-visibility"><option value="private">Private (recommended)</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select>
+                </label>
+              </div>
+              <p class="muted tiny">Public uploads require <code>publicAutoPublish</code> in <code>automation.json</code> as a second lock. Default stays private.</p>
+              <div class="row wrap">
+                <button class="primary-btn" id="auto-save">Save automation</button>
+                <button class="ghost-btn" id="auto-run">Run one now</button>
+              </div>
+              <pre id="auto-out" class="log"></pre>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head"><div><h3>Autopilot history</h3><p>Every automated video and upload.</p></div></div>
+            <div id="auto-history" class="recent-list"></div>
+            <div class="divider"></div>
+            <div id="auto-state" class="diagnosis"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="view hidden" id="view-settings">
+        <div class="intel-grid">
+          <article class="card">
+            <div class="card-head"><div><h3>AI team</h3><p>Pick the model for each role. Secrets stay on the server.</p></div></div>
+            <div id="set-status" class="team-list"></div>
+            <div class="fields2 mt">
+              
+<label class="field">Model provider
+  <select id="set-provider">
+    <option value="gemini" selected>Gemini only (everything except voice)</option>
+  </select>
+</label>
+<div class="field" style="display:flex;gap:8px;align-items:center"><button class="tiny-btn" id="set-fetch-models" type="button">Load model list</button><span id="model-fetch-status" class="muted"></span></div>
+<label class="field">Max tokens <input id="set-max-tokens" type="number" min="64" max="32000" value="1600"></label>
+
+<fieldset class="provider-card"><legend>Gemini</legend>
+<label class="field">Model <input id="set-gemini-model" placeholder="gemini-2.5-flash"></label>
+<label class="field">API key <input id="set-gemini-key" type="password" autocomplete="off" placeholder="GEMINI_API_KEY (backend-only)"></label>
+</fieldset>
+
+<label class="field">Temperature <input id="set-temperature" type="number" min="0" max="1.5" step="0.05" value="0.65"></label>
+            </div>
+            <button class="primary-btn" id="set-save">Save AI settings</button>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><div><h3>YouTube connection</h3><p>Official OAuth. Tokens never leave the backend.</p></div></div>
+            <div id="set-yt-status" class="intel-body"></div>
+            <div class="fields2 mt">
+              <label class="field">Client ID <input id="set-yt-id" placeholder="…apps.googleusercontent.com"></label>
+              <label class="field">Client secret <input id="set-yt-secret" type="password" placeholder="leave blank to keep current"></label>
+            </div>
+            <div class="row wrap mt">
+              <button class="primary-btn" id="set-yt-save">Save credentials</button>
+              <button class="ghost-btn" id="set-yt-connect">Connect / reconnect</button>
+              <button class="ghost-btn danger" id="set-yt-disconnect">Disconnect</button>
+            </div>
+            <pre id="set-yt-out" class="log"></pre>
+          </article>
+        </div>
+        <article class="card mt">
+          <div class="card-head"><div><h3>Local files</h3><p>Everything is saved on this machine.</p></div></div>
+          <div class="path-grid">
+            <div><span>Renders</span><code>D:\engine\studio\output</code></div>
+            <div><span>Jobs</span><code>D:\engine\studio\jobs</code></div>
+            <div><span>Characters</span><code>D:\engine\studio\skins</code></div>
+            <div><span>Queue</span><code>D:\engine\studio\data\queue.json</code></div>
+            <div><span>Automation</span><code>D:\engine\studio\automation.json</code></div>
+            <div><span>Secrets</span><code>D:\engine\studio\.env</code></div>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Assistant drawer -->
+<div class="drawer-backdrop hidden" id="ask-backdrop"></div>
+<aside class="drawer hidden" id="ask-drawer" aria-label="Ask the studio">
+  <div class="drawer-head">
+    <div><h3>Ask the studio</h3><p>GLM + your real channel data. No guessing.</p></div>
+    <button class="icon-btn" id="ask-close" aria-label="Close">×</button>
+  </div>
+  <div class="chat" id="ask-chat"></div>
+  <div class="chat-input">
+    <input id="ask-input" placeholder="What should I upload next?">
+    <button class="primary-btn" id="ask-send">Send</button>
+  </div>
+</aside>
+
+<div id="toasts" class="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

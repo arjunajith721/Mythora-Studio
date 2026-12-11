@@ -1,0 +1,10 @@
+{
+  "name": "video-studio-mcp",
+  "version": "1.0.0",
+  "description": "MCP server: create videos via the local Lemo-Opuscar + Mozhi-TTS backend",
+  "type": "module",
+  "bin": { "video-studio": "dist/index.js" },
+  "scripts": { "build": "tsc", "start": "node dist/index.js" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.12.0" },
+  "devDependencies": { "typescript": "^5.5.0", "@types/node": "^20.0.0" }
+}
